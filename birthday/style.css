@@ -885,6 +885,11 @@ body[data-screen="screen-receipt"] {
 
 #screen-stamps .title {
   top: 6.4rem;
+  left: 3.8rem;
+}
+
+#screen-stamps .title span {
+  margin-left: 12.2rem;
 }
 
 #screen-stamps .guide {
@@ -1292,4 +1297,14 @@ body[data-screen="screen-receipt"] {
     opacity: 1;
     transform: rotate(-3deg) scale(1);
   }
+}
+
+/* 이전 화면으로 가는 글씨 버튼 */
+.prev-button {
+  position: absolute;
+  top: 74.1rem;
+  left: 50%;
+  padding: 0.7rem 1.6rem;
+  white-space: nowrap;
+  transform: translateX(-50%);
 }

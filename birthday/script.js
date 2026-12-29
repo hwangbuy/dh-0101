@@ -137,6 +137,7 @@ function startCountdown() {
     savePassed(); // 다음에 열 때는 질문을 건너뜀
   }
   showScreen("screen-countdown");
+  clearInterval(countdownTimer); // 다시 돌아왔을 때 타이머가 두 개가 되지 않게
   countdownTimer = setInterval(updateCountdown, 200);
   updateCountdown(); // 이미 생일이 지났으면 여기서 바로 폭죽 화면으로
 }
@@ -173,6 +174,23 @@ function updateCountdown() {
   document.getElementById("minutes").textContent = twoDigits(Math.floor(left / 60) % 60);
   document.getElementById("seconds").textContent = twoDigits(left % 60);
 }
+
+// 이전 화면으로 돌아가기. 구경하는 동안에도 시간은 계속 재고 있어서, 자정이 되면 폭죽 화면으로 넘어감
+document.getElementById("to-postcard").addEventListener("click", () => {
+  if (isTest) {
+    clearInterval(countdownTimer); // 테스트 모드에서는 10초 만에 넘어가 버리지 않게 멈춤
+    countdownTimer = null;
+  }
+  canLeavePostcard = true;
+  showScreen("screen-postcard");
+});
+
+document.getElementById("to-invite").addEventListener("click", (event) => {
+  event.stopPropagation(); // 엽서 화면을 누른 걸로 처리되지 않게
+  noButton.style.transform = ""; // 도망간 NO 버튼을 제자리로
+  noButton.textContent = "NO";
+  showScreen("screen-invite");
+});
 
 // 7 → "07"
 function twoDigits(number) {
@@ -371,19 +389,19 @@ function drawLine(x1, y1, x2, y2) {
 // 코스 이름과 미션은 여기서 바꾸면 됨 (그림은 images 폴더의 stamp-1.svg ~ stamp-7.svg)
 const courses = [
   { name: "만나서 밥 먹기", mission: "서로 첫 입 먹여주기" },
-  { name: "소품샵 가기", mission: "서로에게 어울리는 것 골라만 주기" },
+  { name: "소품샵 가기", mission: "소품 구경하며 미감 기르기" },
   { name: "사진 찍기", mission: "하트 포즈 하고 사진 찍기" },
   { name: "카페 가기", mission: "상대방 음료 맞히기" },
   { name: "케이크로 축하하기", mission: "소원 빌고 촛불 끄기" },
   { name: "선물 & 편지 공개", mission: "눈 감고 선물 받기" },
-  { name: "집에 가는 길", mission: "오늘 제일 좋았던 순간 말하기" },
+  { name: "데이트 마무리", mission: "오늘 제일 좋았던 순간 말하기" },
 ];
 
 const orderNames = ["첫", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
 
 // 이 시각 전에는 "생일 데이트 시작하기" 버튼이 회색으로 잠겨 있음 (시간을 바꾸려면 두 줄 다 바꾸기)
-const dateStart = new Date("2027-01-01T12:00:00+09:00").getTime();
-const dateStartText = "낮 12시에 시작할 수 있어요";
+const dateStart = new Date("2027-01-01T14:00:00+09:00").getTime();
+const dateStartText = "1/1 14:00부터 데이트가 시작돼요";
 
 // times: 우표를 붙인 시각들 / isOpen: 지금 코스를 열었는지 / best: 제일 좋았던 순간
 let dateRecord = { times: [], isOpen: false, best: "" };
@@ -463,7 +481,7 @@ function drawStamps() {
     bestMoment.classList.toggle("hidden", !isLast);
     bestMoment.value = dateRecord.best;
   } else {
-    courseName.textContent = isLast ? "마지막 코스는 비밀!" : `${orderNames[count]} 번째 코스는 비밀!`;
+    courseName.textContent = isLast ? "마지막 코스는 무엇일까요?" : `${orderNames[count]} 번째 코스는 무엇일까요?`;
     courseMission.textContent = count === 0 ? "사라를 만나면 열어 보세요" : "";
     courseButton.textContent = "코스 열어 보기";
   }
