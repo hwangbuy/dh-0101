@@ -160,8 +160,75 @@
         <p class="letter-from">From. 사라</p>
         <img class="cupcake" src="images/message-cupcake.svg" alt="">
       </div>
+
+      <button type="button" class="button red bottom-button" id="date-button">생일 데이트 시작하기</button>
     </div>
   </section>
+
+  <!-- 화면 7: 우표 모으기 -->
+  <section class="screen hidden" id="screen-stamps">
+    <div class="stage">
+      <div class="ground"></div>
+      <h1 class="title">동현이의<span>생일 데이트</span></h1>
+      <p class="guide" id="stamp-count"></p>
+
+      <!-- 우표 자리는 script.js가 코스 개수만큼 만들어 줌 -->
+      <div class="stamp-card">
+        <div class="stamp-paper" id="stamp-paper">
+          <div class="stamp-note">
+            <p>To. 동현</p>
+            <img src="images/postcard-postmark.svg" alt="">
+            <small>2027.01.01</small>
+          </div>
+        </div>
+      </div>
+
+      <form id="course-form">
+        <div class="course-card">
+          <img id="proof-image" class="hidden" alt="인증 사진">
+          <h2 id="course-name"></h2>
+          <p id="course-mission"></p>
+          <input type="text" id="best-moment" class="hidden" maxlength="30" placeholder="한 줄로 적어 주세요" aria-label="오늘 제일 좋았던 순간" autocomplete="off">
+          <button type="button" class="text-button hidden" id="undo-button">방금 붙인 우표 떼기</button>
+          <button type="button" class="text-button hidden" id="retake-button">다른 사진 고르기</button>
+          <button type="button" class="text-button hidden" id="skip-button">사진이 안 올라가면 그냥 붙이기</button>
+        </div>
+        <input type="file" id="photo-input" class="hidden" accept="image/*">
+        <button type="submit" class="button red bottom-button" id="course-button"></button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 화면 8: 생일 데이트 영수증 -->
+  <section class="screen hidden" id="screen-receipt">
+    <div class="stage">
+      <div class="receipt-window">
+        <div class="receipt">
+          <h1>동현이 생일 데이트</h1>
+          <p class="receipt-date">2027.01.01</p>
+          <ul id="receipt-list"></ul>
+          <div class="receipt-moment">
+            <p>오늘 제일 좋았던 순간</p>
+            <strong id="receipt-best"></strong>
+          </div>
+          <p class="receipt-total"><span>합계</span><strong>행복 무한대</strong></p>
+          <p class="receipt-from">From. 사라 <img src="images/message-heart.svg" alt="하트"></p>
+        </div>
+      </div>
+      <div class="receipt-slot"></div>
+      <button type="button" class="button bottom-button" id="back-button">우표 다시 보기</button>
+    </div>
+  </section>
+
+  <!-- 붙인 우표를 누르면 나오는 인증 사진 -->
+  <div class="photo-viewer hidden" id="photo-viewer">
+    <div class="polaroid">
+      <img id="viewer-image" alt="">
+      <p id="viewer-name"></p>
+      <small id="viewer-time"></small>
+    </div>
+    <p class="viewer-hint">화면을 누르면 닫혀요</p>
+  </div>
 
   <script src="script.js"></script>
 </body>

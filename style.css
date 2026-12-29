@@ -32,7 +32,8 @@ body {
 /* 지금 보이는 화면에 따라 배경색 바꾸기 */
 body[data-screen="screen-invite"],
 body[data-screen="screen-countdown"],
-body[data-screen="screen-message"] {
+body[data-screen="screen-message"],
+body[data-screen="screen-receipt"] {
   background-color: var(--blue);
 }
 
@@ -855,4 +856,440 @@ body[data-screen="screen-message"] {
 @keyframes heart-beat {
   from { transform: scale(0.92); }
   to { transform: scale(1.12); }
+}
+
+/* ===== 화면 7: 우표 모으기 ===== */
+.bottom-button {
+  position: absolute;
+  top: 70.6rem;
+  left: 2rem;
+  width: 33.5rem;
+  font-family: "Hahmlet", "Noto Serif KR", serif;
+  font-weight: 500;
+}
+
+#date-button {
+  top: 71.8rem;
+  animation: letter-show 1.2s 7.5s ease-out backwards;
+}
+
+/* 정오 전: 회색으로 잠긴 버튼 */
+#date-button:disabled {
+  background-color: #d3d3d8;
+  color: #55555f;
+}
+
+#screen-stamps .ground {
+  top: 56rem;
+}
+
+#screen-stamps .title {
+  top: 6.4rem;
+}
+
+#screen-stamps .guide {
+  top: 15.8rem;
+  font-weight: 500;
+}
+
+/* 줄무늬 테두리 엽서 */
+.stamp-card {
+  position: absolute;
+  top: 19rem;
+  left: 2rem;
+  width: 33.5rem;
+  height: 38.4rem;
+  padding: 1.05rem;
+  border: var(--line);
+  background: repeating-linear-gradient(
+    -50deg,
+    var(--red) 0 1.1rem,
+    #ffffff 1.1rem 2.2rem,
+    var(--blue) 2.2rem 3.3rem,
+    #ffffff 3.3rem 4.4rem
+  );
+}
+
+.stamp-paper {
+  display: grid;
+  grid-template-columns: repeat(3, 8.4rem);
+  justify-content: center;
+  align-content: center;
+  gap: 1.4rem 1.6rem;
+  height: 100%;
+  border: var(--line);
+  background-color: var(--cream);
+}
+
+/* 빈 우표 자리 */
+.stamp-slot {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 9.8rem;
+  font-family: "Aleo", serif;
+  font-size: 2.8rem;
+}
+
+.stamp-slot::before {
+  content: "";
+  position: absolute;
+  inset: 0.5rem;
+  border: 0.15rem dashed var(--ink);
+  opacity: 0.45;
+}
+
+/* 지금 차례인 자리 */
+.stamp-slot.now {
+  color: var(--red);
+}
+
+.stamp-slot.now::before {
+  border-color: var(--red);
+  background-color: #ffffff;
+  opacity: 1;
+  z-index: -1;
+}
+
+.stamp-slot.done::before {
+  display: none;
+}
+
+.stamp-slot img {
+  width: 8.4rem;
+}
+
+/* 우표가 쾅 찍힘 */
+.stamp-slot.just-done img {
+  animation: stamp-press 0.5s ease-in;
+}
+
+@keyframes stamp-press {
+  from {
+    opacity: 0;
+    transform: scale(2.4) rotate(-14deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.9) rotate(3deg);
+  }
+  to { transform: scale(1); }
+}
+
+/* 마지막 줄 왼쪽의 글씨 */
+.stamp-note {
+  grid-column: span 2;
+  align-self: center;
+  position: relative;
+  padding-left: 0.6rem;
+  font-family: "Hahmlet", "Noto Serif KR", serif;
+  font-size: 1.8rem;
+  font-weight: 500;
+}
+
+.stamp-note img {
+  position: absolute;
+  top: -0.4rem;
+  right: 0;
+  width: 7.6rem;
+}
+
+.stamp-note small {
+  display: block;
+  margin-top: 0.4rem;
+  font-family: "Aleo", serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+/* 지금 코스를 알려주는 카드 */
+.course-card {
+  position: absolute;
+  top: 58.8rem;
+  left: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+  width: 33.5rem;
+  height: 10.6rem;
+  padding: 0 1.4rem;
+  border: var(--line);
+  background-color: #ffffff;
+  text-align: center;
+}
+
+.course-card h2 {
+  font-family: "Hahmlet", "Noto Serif KR", serif;
+  font-size: 2.2rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.course-card p {
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+
+#best-moment {
+  width: 100%;
+  padding: 0.2rem 0;
+  border: none;
+  border-bottom: 0.15rem dashed var(--ink);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: max(16px, 1.5rem);
+  line-height: 1.4;
+  text-align: center;
+}
+
+#best-moment:focus {
+  outline: none;
+  border-bottom-color: var(--red);
+}
+
+.course-card.wrong {
+  box-shadow: inset 0.7rem 0 0 var(--red);
+  animation: shake 0.4s;
+}
+
+.text-button {
+  padding: 0.4rem 0.8rem;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 1.3rem;
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+  cursor: pointer;
+}
+
+.button:disabled {
+  background-color: #ffffff;
+  color: var(--ink);
+  cursor: default;
+}
+
+/* ===== 화면 8: 생일 데이트 영수증 ===== */
+/* 영수증이 나오는 구멍 */
+.receipt-slot {
+  position: absolute;
+  top: 6.4rem;
+  left: 2rem;
+  width: 33.5rem;
+  height: 2.4rem;
+  border: var(--line);
+  border-radius: 1.2rem;
+  background-color: var(--red);
+}
+
+.receipt-slot::after {
+  content: "";
+  position: absolute;
+  top: 0.75rem;
+  left: 1.2rem;
+  right: 1.2rem;
+  height: 0.6rem;
+  border-radius: 0.3rem;
+  background-color: var(--ink);
+}
+
+/* 구멍 아래쪽만 보이는 창 */
+.receipt-window {
+  position: absolute;
+  top: 7.8rem;
+  left: 3.6rem;
+  z-index: 1;
+  width: 30.3rem;
+  height: 61.6rem;
+  overflow: hidden;
+}
+
+.receipt {
+  position: relative;
+  padding: 2.4rem 2.2rem 2.8rem;
+  border: var(--line);
+  border-width: 0 0.15rem;
+  background-color: #ffffff;
+  animation: receipt-print 3.2s 0.4s steps(16) backwards;
+}
+
+/* 뾰족뾰족하게 뜯긴 아래쪽 */
+.receipt::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: -0.15rem;
+  right: -0.15rem;
+  height: 0.9rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 9'%3E%3Cpath d='M0 0L7.5 8L15 0' fill='white' stroke='%232d2d3a' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") top left / calc(100% / 20) 100%;
+}
+
+@keyframes receipt-print {
+  from { transform: translateY(-105%); }
+  to { transform: translateY(0); }
+}
+
+.receipt h1 {
+  font-family: "Hahmlet", "Noto Serif KR", serif;
+  font-size: 2.4rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.receipt-date {
+  margin-top: 0.2rem;
+  font-family: "Aleo", serif;
+  font-size: 1.6rem;
+  text-align: center;
+}
+
+#receipt-list {
+  margin-top: 1.4rem;
+  padding: 1.2rem 0;
+  border-top: 0.15rem dashed var(--ink);
+  border-bottom: 0.15rem dashed var(--ink);
+  list-style: none;
+}
+
+#receipt-list li {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.5rem;
+  line-height: 2.9rem;
+}
+
+#receipt-list time {
+  font-family: "Aleo", serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt-moment {
+  padding: 1.4rem 0;
+  border-bottom: 0.15rem dashed var(--ink);
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+.receipt-moment strong {
+  display: block;
+  margin-top: 0.6rem;
+  color: #b93b2d;
+  font-family: "Hahmlet", "Noto Serif KR", serif;
+  font-size: 1.9rem;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.receipt-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 1.4rem;
+  font-family: "Hahmlet", "Noto Serif KR", serif;
+  font-size: 1.8rem;
+}
+
+.receipt-total strong {
+  font-size: 2.2rem;
+  font-weight: 500;
+}
+
+.receipt-from {
+  margin-top: 1.4rem;
+  font-family: "Hahmlet", "Noto Serif KR", serif;
+  font-size: 1.6rem;
+  text-align: center;
+}
+
+.receipt-from img {
+  width: 1.8rem;
+  vertical-align: -0.3rem;
+}
+
+/* ===== 사진 인증 ===== */
+/* 사진을 고르면 카드 왼쪽에 작게 보임 */
+#proof-image {
+  position: absolute;
+  top: 0.95rem;
+  left: 1.2rem;
+  width: 8.4rem;
+  height: 8.4rem;
+  border: var(--line);
+  object-fit: cover;
+}
+
+.course-card.has-photo {
+  padding-left: 10.8rem;
+}
+
+.stamp-slot.has-photo {
+  cursor: pointer;
+}
+
+/* 우표를 누르면 뜨는 즉석 사진 */
+.photo-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2.4rem;
+  background-color: rgba(45, 45, 58, 0.9);
+  cursor: pointer;
+  animation: fade-in 0.2s;
+}
+
+.polaroid {
+  padding: 1.4rem 1.4rem 1.8rem;
+  border: var(--line);
+  background-color: #ffffff;
+  text-align: center;
+  transform: rotate(-3deg);
+  animation: polaroid-pop 0.35s ease-out;
+}
+
+.polaroid img {
+  display: block;
+  max-width: 28rem;
+  max-height: 44rem;
+  border: var(--line);
+}
+
+.polaroid p {
+  margin-top: 1.4rem;
+  font-family: "Hahmlet", "Noto Serif KR", serif;
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+.polaroid small {
+  font-family: "Aleo", serif;
+  font-size: 1.5rem;
+}
+
+.viewer-hint {
+  color: #ffffff;
+  font-size: 1.4rem;
+}
+
+@keyframes polaroid-pop {
+  from {
+    opacity: 0;
+    transform: rotate(6deg) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-3deg) scale(1);
+  }
 }

@@ -231,6 +231,7 @@ function blowOut(candle) {
     candleGuide.textContent = "다 껐다!";
     setTimeout(() => {
       showScreen("screen-message");
+      saveCakeDone(); // 다음에 열 때는 촛불을 다시 안 꺼도 됨
       showUntil = performance.now() + 8000; // 폭죽 한 번 더 화려하게
     }, 1500);
   }
@@ -258,6 +259,7 @@ function resizeCanvas() {
 }
 
 function startFireworks() {
+  if (lastTime > 0) return; // 이미 그리고 있으면 또 시작하지 않음
   resizeCanvas();
   window.addEventListener("resize", resizeCanvas);
   lastTime = performance.now();
@@ -297,10 +299,12 @@ function drawFireworks(now) {
   pen.lineWidth = rem * 0.15;
   pen.lineCap = "round";
 
-  // 화려한 시간에는 자주, 그 뒤에는 가끔 쏘기
-  if (now > nextLaunch) {
+  // 화려한 시간에는 자주, 그 뒤에는 가끔 쏘기 (우표와 영수증 화면에서는 화려한 시간에만)
+  const isBigShow = now < showUntil;
+  const isBirthdayScreen = ["screen-party", "screen-message"].includes(document.body.dataset.screen);
+
+  if (now > nextLaunch && (isBigShow || isBirthdayScreen)) {
     launchRocket();
-    const isBigShow = now < showUntil;
     nextLaunch = now + (isBigShow ? 260 : 1500) + Math.random() * 300;
   }
 
@@ -363,6 +367,279 @@ function drawLine(x1, y1, x2, y2) {
   pen.stroke();
 }
 
+// ===== 화면 7: 우표 모으기 =====
+// 코스 이름과 미션은 여기서 바꾸면 됨 (그림은 images 폴더의 stamp-1.svg ~ stamp-7.svg)
+const courses = [
+  { name: "만나서 밥 먹기", mission: "서로 첫 입 먹여주기" },
+  { name: "소품샵 가기", mission: "서로에게 어울리는 것 골라만 주기" },
+  { name: "사진 찍기", mission: "하트 포즈 하고 사진 찍기" },
+  { name: "카페 가기", mission: "상대방 음료 맞히기" },
+  { name: "케이크로 축하하기", mission: "소원 빌고 촛불 끄기" },
+  { name: "선물 & 편지 공개", mission: "눈 감고 선물 받기" },
+  { name: "집에 가는 길", mission: "오늘 제일 좋았던 순간 말하기" },
+];
+
+const orderNames = ["첫", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
+
+// 이 시각 전에는 "생일 데이트 시작하기" 버튼이 회색으로 잠겨 있음 (시간을 바꾸려면 두 줄 다 바꾸기)
+const dateStart = new Date("2027-01-01T12:00:00+09:00").getTime();
+const dateStartText = "낮 12시에 시작할 수 있어요";
+
+// times: 우표를 붙인 시각들 / isOpen: 지금 코스를 열었는지 / best: 제일 좋았던 순간
+let dateRecord = { times: [], isOpen: false, best: "" };
+
+const stampPaper = document.getElementById("stamp-paper");
+const courseCard = document.querySelector(".course-card");
+const courseName = document.getElementById("course-name");
+const courseMission = document.getElementById("course-mission");
+const courseButton = document.getElementById("course-button");
+const bestMoment = document.getElementById("best-moment");
+const undoButton = document.getElementById("undo-button");
+const retakeButton = document.getElementById("retake-button");
+const skipButton = document.getElementById("skip-button");
+const photoInput = document.getElementById("photo-input");
+const proofImage = document.getElementById("proof-image");
+
+let photos = []; // 코스별 인증 사진 (인터넷에 올라가지 않고 이 폰에만 저장됨)
+let isPhotoTried = false; // 사진 고르기를 한 번이라도 눌렀는지
+
+// 코스 개수만큼 우표 자리 만들기. 마지막 자리는 "To. 동현" 글씨 뒤에 놓음
+courses.forEach((course, i) => {
+  const slot = document.createElement("div");
+  slot.className = "stamp-slot";
+
+  if (i < courses.length - 1) {
+    stampPaper.insertBefore(slot, stampPaper.querySelector(".stamp-note"));
+  } else {
+    stampPaper.appendChild(slot);
+  }
+});
+
+const slots = document.querySelectorAll(".stamp-slot");
+
+function showStamps() {
+  showScreen("screen-stamps");
+  drawStamps();
+}
+
+// dateRecord에 적힌 대로 화면을 다시 그림
+function drawStamps() {
+  const count = dateRecord.times.length;
+  const isFinished = count === courses.length;
+  const isLast = count === courses.length - 1;
+
+  slots.forEach((slot, i) => {
+    slot.classList.remove("just-done");
+    slot.classList.toggle("done", i < count);
+    slot.classList.toggle("now", i === count);
+    slot.classList.toggle("has-photo", i < count && Boolean(photos[i]));
+    slot.innerHTML = i < count ? `<img src="images/stamp-${i + 1}.svg" alt="${courses[i].name}">` : "?";
+  });
+
+  document.getElementById("stamp-count").textContent = `모은 우표 ${count} / ${courses.length}장`;
+  courseButton.disabled = false;
+  bestMoment.classList.add("hidden");
+  undoButton.classList.toggle("hidden", count === 0 || dateRecord.isOpen);
+  courseCard.classList.remove("wrong");
+
+  // 지금 코스의 사진을 골랐는지에 따라 카드 모양이 달라짐
+  const hasPhoto = dateRecord.isOpen && !isLast && Boolean(photos[count]);
+  courseCard.classList.toggle("has-photo", hasPhoto);
+  proofImage.classList.toggle("hidden", !hasPhoto);
+  retakeButton.classList.toggle("hidden", !hasPhoto);
+  skipButton.classList.toggle("hidden", !dateRecord.isOpen || isLast || hasPhoto || !isPhotoTried);
+  if (hasPhoto) proofImage.src = photos[count];
+
+  if (isFinished) {
+    courseName.textContent = "우표를 다 모았어요!";
+    courseMission.textContent = "";
+    courseButton.textContent = "영수증 보기";
+  } else if (dateRecord.isOpen) {
+    courseName.textContent = courses[count].name;
+    courseMission.textContent = hasPhoto ? "미션 인증 완료!" : `미션: ${courses[count].mission}`;
+    courseButton.textContent = "사진으로 미션 인증하기";
+    if (hasPhoto) courseButton.textContent = "우표 붙이기";
+    if (isLast) courseButton.textContent = "마지막 우표 붙이기";
+    bestMoment.classList.toggle("hidden", !isLast);
+    bestMoment.value = dateRecord.best;
+  } else {
+    courseName.textContent = isLast ? "마지막 코스는 비밀!" : `${orderNames[count]} 번째 코스는 비밀!`;
+    courseMission.textContent = count === 0 ? "사라를 만나면 열어 보세요" : "";
+    courseButton.textContent = "코스 열어 보기";
+  }
+}
+
+document.getElementById("course-form").addEventListener("submit", (event) => {
+  event.preventDefault(); // 새로고침 막기
+  const count = dateRecord.times.length;
+
+  // 다 모았으면 영수증으로
+  if (count === courses.length) {
+    showReceipt();
+    return;
+  }
+
+  // 아직 비밀이면 코스 열기
+  if (!dateRecord.isOpen) {
+    dateRecord.isOpen = true;
+    saveRecord();
+    drawStamps();
+    return;
+  }
+
+  // 마지막 코스는 좋았던 순간을 적어야 우표를 붙일 수 있음
+  const isLast = count === courses.length - 1;
+  if (isLast) {
+    dateRecord.best = bestMoment.value.trim();
+
+    if (dateRecord.best === "") {
+      courseCard.classList.remove("wrong");
+      void courseCard.offsetWidth; // 흔들림 애니메이션을 다시 실행시키는 코드
+      courseCard.classList.add("wrong");
+      return;
+    }
+    bestMoment.blur(); // 폰 키보드 내리기
+  } else if (!photos[count]) {
+    choosePhoto(); // 사진이 아직 없으면 사진부터 고르기
+    return;
+  }
+
+  putStamp();
+});
+
+// 우표 붙이기 (이때 시간이 영수증에 찍힘)
+function putStamp() {
+  const count = dateRecord.times.length;
+  const isLast = count === courses.length - 1;
+
+  dateRecord.times.push(Date.now());
+  dateRecord.isOpen = false;
+  isPhotoTried = false;
+  saveRecord();
+  drawStamps();
+  slots[count].classList.add("just-done");
+
+  // 연달아 눌러서 다음 코스까지 열리지 않게 잠깐 막기
+  courseButton.disabled = true;
+  setTimeout(() => {
+    if (isLast) {
+      showReceipt();
+      startFireworks();
+      showUntil = performance.now() + 8000;
+    } else {
+      drawStamps();
+    }
+  }, isLast ? 1600 : 900);
+}
+
+// ===== 사진 인증 =====
+function choosePhoto() {
+  photoInput.value = ""; // 같은 사진을 다시 골라도 되게
+  photoInput.click();
+
+  // 사진 고르기가 안 되는 폰을 위해 "그냥 붙이기" 글씨를 보여 줌
+  setTimeout(() => {
+    isPhotoTried = true;
+    if (!courseButton.disabled) drawStamps();
+  }, 1000);
+}
+
+photoInput.addEventListener("change", () => {
+  const file = photoInput.files[0];
+  if (!file) return;
+
+  const count = dateRecord.times.length;
+  const image = new Image();
+  image.src = URL.createObjectURL(file);
+
+  image.addEventListener("load", () => {
+    // 폰 사진은 너무 커서 긴 쪽을 800px로 줄여서 저장
+    const scale = Math.min(800 / Math.max(image.width, image.height), 1);
+    const small = document.createElement("canvas");
+    small.width = Math.round(image.width * scale);
+    small.height = Math.round(image.height * scale);
+    small.getContext("2d").drawImage(image, 0, 0, small.width, small.height);
+
+    photos[count] = small.toDataURL("image/jpeg", 0.75);
+    URL.revokeObjectURL(image.src);
+    savePhoto(count);
+    drawStamps();
+  });
+
+  image.addEventListener("error", () => {
+    courseMission.textContent = "이 사진은 열 수 없어요. 다른 사진을 골라 주세요!";
+  });
+});
+
+retakeButton.addEventListener("click", choosePhoto);
+skipButton.addEventListener("click", putStamp);
+
+// 붙인 우표를 누르면 인증 사진 보기
+const photoViewer = document.getElementById("photo-viewer");
+
+slots.forEach((slot, i) => {
+  slot.addEventListener("click", () => {
+    if (!slot.classList.contains("has-photo")) return;
+    document.getElementById("viewer-image").src = photos[i];
+    document.getElementById("viewer-name").textContent = courses[i].name;
+    document.getElementById("viewer-time").textContent = clockText(dateRecord.times[i]);
+    photoViewer.classList.remove("hidden");
+  });
+});
+
+photoViewer.addEventListener("click", () => {
+  photoViewer.classList.add("hidden");
+});
+
+// 잘못 붙였을 때 되돌리기
+undoButton.addEventListener("click", () => {
+  if (courseButton.disabled) return;
+  dateRecord.times.pop();
+  dateRecord.isOpen = true;
+  saveRecord();
+  drawStamps();
+});
+
+// 정오 전에는 잠그고, 정오가 되면 켜기
+const dateButton = document.getElementById("date-button");
+
+function updateDateButton() {
+  const canStart = isTest || Date.now() >= dateStart;
+  dateButton.disabled = !canStart;
+  dateButton.textContent = canStart ? "생일 데이트 시작하기" : dateStartText;
+}
+
+updateDateButton();
+setInterval(updateDateButton, 1000); // 화면을 열어 둔 채로 정오가 되어도 저절로 켜지게
+
+dateButton.addEventListener("click", () => {
+  saveRecord(); // 다음에 열 때는 바로 우표 화면으로
+  showStamps();
+});
+
+// ===== 화면 8: 생일 데이트 영수증 =====
+function showReceipt() {
+  const list = document.getElementById("receipt-list");
+  list.innerHTML = "";
+
+  courses.forEach((course, i) => {
+    const item = document.createElement("li");
+    item.innerHTML = `<span>${course.name}</span><time>${clockText(dateRecord.times[i])}</time>`;
+    list.appendChild(item);
+  });
+
+  document.getElementById("receipt-best").textContent = `“${dateRecord.best}”`;
+  showScreen("screen-receipt");
+}
+
+// 저장된 시각 → "14:30"
+function clockText(time) {
+  const date = new Date(time);
+  return `${twoDigits(date.getHours())}:${twoDigits(date.getMinutes())}`;
+}
+
+document.getElementById("back-button").addEventListener("click", showStamps);
+
 // ===== 다시 열었을 때 =====
 // 브라우저에 "통과했음"을 저장 (저장이 막힌 브라우저에서도 에러가 안 나게 try 사용)
 function savePassed() {
@@ -379,5 +656,68 @@ function hasPassed() {
   }
 }
 
-// 통과한 적이 있으면 바로 카운트다운으로 (생일이 지났으면 폭죽으로)
-if (hasPassed() && !isTest) startCountdown();
+// 촛불을 다 껐는지 저장하고 확인하기
+function saveCakeDone() {
+  if (isTest) return;
+  try {
+    localStorage.setItem("cakeDone", "yes");
+  } catch (error) {}
+}
+
+function isCakeDone() {
+  try {
+    return localStorage.getItem("cakeDone") === "yes";
+  } catch (error) {
+    return false;
+  }
+}
+
+// 데이트 기록 저장하고 불러오기 (테스트 모드에서는 저장 안 함)
+function saveRecord() {
+  if (isTest) return;
+  try {
+    localStorage.setItem("dateRecord", JSON.stringify(dateRecord));
+  } catch (error) {}
+}
+
+function loadRecord() {
+  try {
+    return JSON.parse(localStorage.getItem("dateRecord"));
+  } catch (error) {
+    return null;
+  }
+}
+
+// 인증 사진도 이 폰에만 저장
+function savePhoto(i) {
+  if (isTest) return;
+  try {
+    localStorage.setItem(`photo-${i}`, photos[i]);
+  } catch (error) {}
+}
+
+function loadPhotos() {
+  try {
+    photos = courses.map((course, i) => localStorage.getItem(`photo-${i}`));
+  } catch (error) {}
+}
+
+// 사이트를 열었을 때 어디서부터 시작할지 정하기
+const savedRecord = isTest ? null : loadRecord();
+
+if (new URLSearchParams(location.search).get("test") === "date") {
+  showStamps(); // 주소 뒤에 ?test=date를 붙이면 우표 화면부터 테스트
+} else if (savedRecord) {
+  dateRecord = savedRecord;
+  loadPhotos();
+  if (dateRecord.times.length === courses.length) {
+    showReceipt();
+  } else {
+    showStamps();
+  }
+} else if (isCakeDone() && !isTest) {
+  showScreen("screen-message"); // 촛불까지 다 껐으면 생일 메시지부터
+  startFireworks();
+} else if (hasPassed() && !isTest) {
+  startCountdown(); // 통과한 적이 있으면 바로 카운트다운으로 (생일이 지났으면 폭죽으로)
+}
