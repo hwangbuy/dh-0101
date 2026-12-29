@@ -326,7 +326,15 @@ body[data-screen="screen-receipt"] {
   touch-action: manipulation;
 }
 
+#yes-button {
+  flex-shrink: 0;
+}
+
 #no-button {
+  flex-shrink: 0;
+  width: auto; /* 글자가 길면 버튼도 길어짐 */
+  min-width: 16.2rem;
+  padding: 0 1.8rem;
   transition: transform 0.2s ease-out;
 }
 

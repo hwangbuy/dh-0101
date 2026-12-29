@@ -58,7 +58,7 @@ lockForm.addEventListener("submit", (event) => {
 const yesButton = document.getElementById("yes-button");
 const noButton = document.getElementById("no-button");
 
-const noTexts = ["어딜!", "땡!", "다시 생각해", "안 잡히지~", "YES 눌러줘"];
+const noTexts = ["너 나랑 데이트 하기시러??", "왜 NO 눌러?!!", "바부탱", "데이트하자니깡??!", "보고시퍼 김동현", "바부얌"];
 let noCount = 0;
 
 // 두 버튼이 겹치는지 확인 (버튼 사이에 20px 여유를 둠)
@@ -74,6 +74,10 @@ function isOnYes(x, y) {
 
 // NO 버튼을 화면 안의 랜덤한 곳으로 옮김
 function runAway() {
+  // 글자를 먼저 바꿔야 새 버튼 크기로 자리를 계산할 수 있음
+  noButton.textContent = noTexts[noCount % noTexts.length];
+  noCount++;
+
   const now = noButton.getBoundingClientRect();
   const maxX = window.innerWidth - noButton.offsetWidth - 16;
   const home = noButton.parentElement.getBoundingClientRect(); // 버튼 두 개가 원래 있던 자리
@@ -91,9 +95,6 @@ function runAway() {
   const moveX = x - (home.left + noButton.offsetLeft);
   const moveY = y - (home.top + noButton.offsetTop);
   noButton.style.transform = `translate(${moveX}px, ${moveY}px)`;
-
-  noButton.textContent = noTexts[noCount % noTexts.length];
-  noCount++;
 }
 
 noButton.addEventListener("pointerdown", runAway); // 폰: 손가락이 닿는 순간
