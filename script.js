@@ -137,6 +137,7 @@ function startCountdown() {
     savePassed(); // 다음에 열 때는 질문을 건너뜀
   }
   showScreen("screen-countdown");
+  clearInterval(countdownTimer); // 다시 돌아왔을 때 타이머가 두 개가 되지 않게
   countdownTimer = setInterval(updateCountdown, 200);
   updateCountdown(); // 이미 생일이 지났으면 여기서 바로 폭죽 화면으로
 }
@@ -173,6 +174,23 @@ function updateCountdown() {
   document.getElementById("minutes").textContent = twoDigits(Math.floor(left / 60) % 60);
   document.getElementById("seconds").textContent = twoDigits(left % 60);
 }
+
+// 이전 화면으로 돌아가기. 구경하는 동안에도 시간은 계속 재고 있어서, 자정이 되면 폭죽 화면으로 넘어감
+document.getElementById("to-postcard").addEventListener("click", () => {
+  if (isTest) {
+    clearInterval(countdownTimer); // 테스트 모드에서는 10초 만에 넘어가 버리지 않게 멈춤
+    countdownTimer = null;
+  }
+  canLeavePostcard = true;
+  showScreen("screen-postcard");
+});
+
+document.getElementById("to-invite").addEventListener("click", (event) => {
+  event.stopPropagation(); // 엽서 화면을 누른 걸로 처리되지 않게
+  noButton.style.transform = ""; // 도망간 NO 버튼을 제자리로
+  noButton.textContent = "NO";
+  showScreen("screen-invite");
+});
 
 // 7 → "07"
 function twoDigits(number) {
@@ -376,7 +394,7 @@ const courses = [
   { name: "카페 가기", mission: "상대방 음료 맞히기" },
   { name: "케이크로 축하하기", mission: "소원 빌고 촛불 끄기" },
   { name: "선물 & 편지 공개", mission: "눈 감고 선물 받기" },
-  { name: "집에 가는 길", mission: "오늘 제일 좋았던 순간 말하기" },
+  { name: "데이트 마무리", mission: "오늘 제일 좋았던 순간 말하기" },
 ];
 
 const orderNames = ["첫", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
