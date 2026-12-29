@@ -371,7 +371,7 @@ function drawLine(x1, y1, x2, y2) {
 // 코스 이름과 미션은 여기서 바꾸면 됨 (그림은 images 폴더의 stamp-1.svg ~ stamp-7.svg)
 const courses = [
   { name: "만나서 밥 먹기", mission: "서로 첫 입 먹여주기" },
-  { name: "소품샵 가기", mission: "서로에게 어울리는 것 골라만 주기" },
+  { name: "소품샵 가기", mission: "소품 구경하며 미감 기르기" },
   { name: "사진 찍기", mission: "하트 포즈 하고 사진 찍기" },
   { name: "카페 가기", mission: "상대방 음료 맞히기" },
   { name: "케이크로 축하하기", mission: "소원 빌고 촛불 끄기" },
@@ -382,8 +382,8 @@ const courses = [
 const orderNames = ["첫", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
 
 // 이 시각 전에는 "생일 데이트 시작하기" 버튼이 회색으로 잠겨 있음 (시간을 바꾸려면 두 줄 다 바꾸기)
-const dateStart = new Date("2027-01-01T12:00:00+09:00").getTime();
-const dateStartText = "낮 12시에 시작할 수 있어요";
+const dateStart = new Date("2027-01-01T14:00:00+09:00").getTime();
+const dateStartText = "1/1 14:00부터 데이트가 시작돼요";
 
 // times: 우표를 붙인 시각들 / isOpen: 지금 코스를 열었는지 / best: 제일 좋았던 순간
 let dateRecord = { times: [], isOpen: false, best: "" };
@@ -463,7 +463,7 @@ function drawStamps() {
     bestMoment.classList.toggle("hidden", !isLast);
     bestMoment.value = dateRecord.best;
   } else {
-    courseName.textContent = isLast ? "마지막 코스는 비밀!" : `${orderNames[count]} 번째 코스는 비밀!`;
+    courseName.textContent = isLast ? "마지막 코스는 무엇일까요?" : `${orderNames[count]} 번째 코스는 무엇일까요?`;
     courseMission.textContent = count === 0 ? "사라를 만나면 열어 보세요" : "";
     courseButton.textContent = "코스 열어 보기";
   }

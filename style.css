@@ -885,6 +885,11 @@ body[data-screen="screen-receipt"] {
 
 #screen-stamps .title {
   top: 6.4rem;
+  left: 3.8rem;
+}
+
+#screen-stamps .title span {
+  margin-left: 12.2rem;
 }
 
 #screen-stamps .guide {
