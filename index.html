@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>동현에게</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo&family=Hahmlet:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="screen-lock">
+
+  <!-- 폭죽이 그려지는 도화지 (화면 5, 6 뒤에 깔림) -->
+  <canvas id="fireworks"></canvas>
+
+  <!-- 화면 1: 잠금 화면 -->
+  <section class="screen" id="screen-lock">
+    <div class="stage">
+      <div class="ground"></div>
+      <img class="art twinkle" src="images/lock-sky.svg" alt="">
+      <img class="art" src="images/lock-house.svg" alt="">
+
+      <h1 class="title">동현씨<span>안녕하시렵니까</span></h1>
+      <p class="guide">질문 3개를 모두 맞히면 다음 화면으로 넘어가요</p>
+
+      <form id="lock-form">
+        <div class="form-card">
+          <div class="question">
+            <label for="answer1">우리가 처음 만난 날은?</label>
+            <input type="text" id="answer1" placeholder="예: 0314" autocomplete="off">
+          </div>
+
+          <div class="question">
+            <label for="answer2">우리가 처음 같이 본 영화는?</label>
+            <input type="text" id="answer2" placeholder="영화 제목" autocomplete="off">
+          </div>
+
+          <div class="question">
+            <label for="answer3">우리가 처음 만난 동네는?</label>
+            <input type="text" id="answer3" placeholder="동네 이름" autocomplete="off">
+          </div>
+        </div>
+
+        <p id="lock-message"></p>
+        <button type="submit" class="button red" id="lock-button">정답 제출</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 화면 2: 데이트 신청 -->
+  <section class="screen hidden" id="screen-invite">
+    <div class="stage">
+      <div class="light"></div>
+      <div class="ground"></div>
+      <img class="art twinkle" src="images/invite-sky.svg" alt="">
+      <img class="art lamp" src="images/invite-lamp.svg" alt="">
+
+      <p class="invite-to">동현씨에게</p>
+      <h1 class="title">생일 기념 데이트를<span>신청합니다!</span></h1>
+      <img class="art table" src="images/invite-table.svg" alt="">
+
+      <div class="invite-buttons">
+        <button type="button" class="button red" id="yes-button">YES</button>
+        <button type="button" class="button" id="no-button" tabindex="-1">NO</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 화면 3: 엽서 -->
+  <section class="screen hidden" id="screen-postcard">
+    <div class="stage">
+      <div class="ground"></div>
+      <img class="art twinkle" src="images/postcard-sky.svg" alt="">
+      <img class="art mailbox" src="images/postcard-mailbox.svg" alt="">
+
+      <div class="postcard">
+        <img class="stripes" src="images/postcard-stripes.svg" alt="">
+        <div class="postcard-paper">
+          <p class="postcard-to">To. 동현</p>
+          <img class="postmark" src="images/postcard-postmark.svg" alt="">
+          <div class="stamp">
+            <img src="images/postcard-stamp.svg" alt="">
+            <strong>1.1</strong>
+            <small>2027</small>
+          </div>
+          <h1>데이트가<span>성사되었습니다!</span></h1>
+          <p class="postcard-text">동현이 생일 때 만나요!</p>
+        </div>
+      </div>
+
+      <p class="bottom-text tap-hint">화면을 누르면 넘어가요</p>
+    </div>
+  </section>
+
+  <!-- 화면 4: 카운트다운 -->
+  <section class="screen hidden" id="screen-countdown">
+    <div class="stage">
+      <div class="ground"></div>
+      <img class="art twinkle" src="images/countdown-sky.svg" alt="">
+      <img class="art house" src="images/countdown-house.svg" alt="">
+
+      <h1 class="title">동현이<span>생일까지</span></h1>
+
+      <!-- 집 창문 4개 -->
+      <div class="time-boxes" id="time-boxes">
+        <div class="time-box"><strong id="days">0</strong><span>일</span></div>
+        <div class="time-box"><strong id="hours">00</strong><span>시간</span></div>
+        <div class="time-box"><strong id="minutes">00</strong><span>분</span></div>
+        <div class="time-box"><strong id="seconds">00</strong><span>초</span></div>
+      </div>
+
+      <!-- 마지막 10초에만 나오는 큰 창문 -->
+      <div class="last-window hidden" id="last-window">
+        <p id="last-number"></p>
+      </div>
+
+      <p class="bottom-text">0이 되는 순간 다음 화면으로 넘어가요</p>
+    </div>
+  </section>
+
+  <!-- 화면 5: 폭죽 + 케이크 -->
+  <section class="screen hidden" id="screen-party">
+    <div class="stage">
+      <div class="ground"></div>
+      <img class="art twinkle" src="images/party-fireworks.svg" alt="">
+
+      <h1 class="title">동현아,<span>생일 축하해!</span></h1>
+      <p class="guide" id="candle-guide">촛불을 하나씩 눌러서 꺼 주세요</p>
+
+      <!-- 촛불은 script.js가 꽂아 줌 (5 + 8 + 10 = 23개) -->
+      <div class="cake-set">
+        <img class="cake-table" src="images/party-table.svg" alt="">
+        <div class="tier tier-top" data-candles="5" data-start="0">
+          <img src="images/cake-top.svg" alt="">
+        </div>
+        <div class="tier tier-middle" data-candles="8" data-start="1">
+          <img src="images/cake-middle.svg" alt="">
+        </div>
+        <div class="tier tier-bottom" data-candles="10" data-start="2">
+          <img src="images/cake-bottom.svg" alt="">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 화면 6: 생일 축하 메시지 -->
+  <section class="screen hidden" id="screen-message">
+    <img class="rooftops" src="images/message-rooftops.svg" alt="">
+    <div class="stage">
+      <img class="art twinkle" src="images/message-fireworks.svg" alt="">
+
+      <div class="letter">
+        <img class="letter-card" src="images/message-card.svg" alt="">
+        <h1>동현아,<br>스물세 살 생일을<span>진심으로 축하해</span></h1>
+        <img class="divider" src="images/message-divider.svg" alt="">
+        <p class="letter-thanks">태어나줘서 고마워</p>
+        <p class="letter-love">많이 사랑해 <img src="images/message-heart.svg" alt="하트"></p>
+        <p class="letter-from">From. 사라</p>
+        <img class="cupcake" src="images/message-cupcake.svg" alt="">
+      </div>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
